@@ -1,0 +1,34 @@
+# StillePost – Root-.htaccess
+#
+# Nur relevant, wenn das Projekt-Root (statt public/) als Webroot bzw. als
+# Unterverzeichnis erreichbar ist. Empfohlen ist, den Document Root direkt
+# auf public/ zu setzen – dann wird diese Datei nie ausgewertet.
+
+Options -Indexes
+DirectoryIndex index.php
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # HTTPS erzwingen – auch hinter einem Proxy/Load-Balancer (X-Forwarded-Proto),
+    # damit kein Redirect-Loop entsteht. Lokale Entwicklung bleibt ausgenommen.
+    RewriteCond %{HTTPS} !=on
+    RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+    RewriteCond %{HTTP_HOST} !^(localhost|127\.0\.0\.1|\[::1\])(:[0-9]+)?$ [NC]
+    RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+    # Interne Verzeichnisse und Projektdateien niemals ausliefern
+    RewriteRule ^(app|config|storage|backups|cron|bin)(/|$) - [F,L]
+    RewriteRule ^(version\.json|CHANGELOG\.md|README\.md)$ - [F,L]
+    RewriteRule (^|/)\. - [F,L]
+
+    # Alles andere intern nach public/ umleiten
+    RewriteRule ^(?!public/)(.*)$ public/$1 [L]
+</IfModule>
+
+<IfModule !mod_rewrite.c>
+    # Ohne mod_rewrite kann der Schutz nicht garantiert werden.
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+</IfModule>

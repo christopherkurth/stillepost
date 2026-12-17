@@ -1,0 +1,521 @@
+/* ==========================================================================
+   StillePost – App-Shell (designunabhängig)
+
+   Struktur für die Sidebar aller Ansichten (App-Modus mit Navigation,
+   Besucher-Modus für Login, Empfänger- und Fehlerseite), Lesecontainer
+   und die Design-Auswahl auf der Systemseite. Farben, Radien und Aktiv-Zustände
+   kommen aus den Shell-Tokens, die jedes Design-System setzt:
+     design-classic.css · design-ember.css · design-scandinavian.css
+   (geladen wird jeweils nur das aktive Design, siehe app/views/layout.php).
+
+   Desktop (>= 960px): feste Sidebar links, 250px.
+   Mobile  (<  960px): obere Leiste mit Menü-Button, Sidebar als Drawer.
+   ========================================================================== */
+
+:root {
+    --sidebar-width: 250px;
+}
+
+/* ---------- Grundgerüst ---------- */
+
+.app-shell { flex: 1; display: flex; min-height: 100vh; }
+
+.app-main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+.app-main > main { flex: 1; }
+
+/* ---------- Sidebar ----------
+   Links mit .sidebar .sidebar__link (0,2,0), damit sie die Link-Regel der Designs
+   ([data-design="…"] a = 0,1,1) für Farbe und Unterstreichung überstimmen. */
+
+.sidebar {
+    position: fixed;
+    inset-block: 0;
+    left: 0;
+    z-index: 40;
+    width: var(--sidebar-width);
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    padding: 1.5rem 1rem 1rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: var(--shell-bg);
+    color: var(--shell-text);
+    border-right: 1px solid var(--shell-border);
+}
+
+.sidebar__head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: .5rem;
+    padding-inline: .5rem;
+}
+.sidebar .brand { min-width: 0; }
+.sidebar .brand__text { min-width: 0; }
+.sidebar .brand__tagline { white-space: normal; color: var(--shell-text-2); }
+
+.sidebar__nav { flex: 1; }
+.sidebar__list { list-style: none; margin: 0; padding: 0; display: grid; gap: .25rem; }
+
+.sidebar .sidebar__link {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    min-height: 40px;
+    padding: .5rem .75rem;
+    border-radius: var(--nav-radius);
+    color: var(--nav-text);
+    font-weight: var(--nav-weight);
+    text-decoration: none;
+    transition: background-color var(--shell-ease), color var(--shell-ease), box-shadow var(--shell-ease);
+}
+.sidebar .sidebar__link svg {
+    width: 18px; height: 18px;
+    flex-shrink: 0;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.sidebar .sidebar__link:hover { background: var(--nav-hover-bg); color: var(--nav-hover-text); }
+.sidebar .sidebar__link[aria-current="page"] {
+    background: var(--nav-active-bg);
+    color: var(--nav-active-text);
+    font-weight: var(--nav-active-weight);
+    box-shadow: var(--nav-active-indicator);
+}
+.sidebar .sidebar__link[aria-current="page"] svg { color: var(--nav-active-icon); }
+
+/* Unterseiten (System): eingerückt, mit feiner Linie unter dem Icon des Oberpunkts */
+.sidebar .sidebar__link--parent { color: var(--nav-hover-text); }
+.sidebar .sidebar__link--parent svg { color: var(--nav-active-icon); }
+.sidebar .sidebar__sublist {
+    gap: .125rem;
+    margin: .25rem 0 0 calc(.75rem + 8.5px);
+    padding-left: .625rem;
+    border-left: 1px solid var(--shell-border);
+}
+.sidebar .sidebar__sublink { min-height: 36px; padding: .375rem .625rem; font-size: .875rem; line-height: 1.35; }
+
+/* Besucher-Modus: ruhiger Bereich statt Navigation */
+.sidebar__calm { flex: 1; padding-inline: .5rem; }
+.sidebar__note {
+    display: flex;
+    align-items: flex-start;
+    gap: .625rem;
+    margin: 0;
+    font-size: .8125rem;
+    line-height: 1.45;
+    color: var(--shell-text-2);
+}
+.sidebar__note svg {
+    width: 18px; height: 18px;
+    flex-shrink: 0;
+    margin-top: 1px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.sidebar__foot {
+    display: grid;
+    gap: .75rem;
+    padding: 1rem .5rem 0;
+    border-top: 1px solid var(--shell-border);
+}
+.sidebar__controls { display: flex; flex-wrap: wrap; gap: .5rem; }
+
+.sidebar__user {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem;
+    margin: 0;
+    min-width: 0;
+}
+.sidebar__user .user-badge { min-width: 0; max-width: none; color: var(--shell-text); font-weight: var(--nav-weight); }
+
+.sidebar__version { margin: 0; font-size: .8125rem; color: var(--shell-text-2); }
+
+/* Schließen-Button und Backdrop gibt es nur im Drawer (Mobile);
+   .sidebar .sidebar__close schlägt .icon-btn (display: inline-flex) */
+.sidebar .sidebar__close { display: none; }
+.sidebar-backdrop { display: none; }
+
+/* ---------- Obere Leiste (nur Mobile) ---------- */
+
+.topbar {
+    display: none;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+    min-height: 56px;
+    padding: .5rem 1rem;
+    background: var(--shell-bg);
+    border-bottom: 1px solid var(--shell-border);
+}
+
+.icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .5rem;
+    min-width: 40px;
+    height: 40px;
+    padding: 0 .625rem;
+    border: 1px solid var(--shell-border);
+    border-radius: var(--nav-radius);
+    background: transparent;
+    color: var(--shell-text);
+    font: inherit;
+    font-size: .9375rem;
+    font-weight: var(--nav-weight);
+    cursor: pointer;
+    transition: background-color var(--shell-ease), border-color var(--shell-ease);
+}
+.icon-btn:hover { background: var(--nav-hover-bg); }
+.icon-btn svg {
+    width: 20px; height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* ---------- Desktop ---------- */
+
+@media (min-width: 960px) {
+    .app-main { margin-left: var(--sidebar-width); }
+}
+
+/* ---------- Mobile: Drawer ---------- */
+
+@media (max-width: 959.98px) {
+    .topbar { display: flex; }
+    .topbar .brand__tagline { display: none; }
+
+    .sidebar {
+        width: min(var(--sidebar-width), 86vw);
+        transform: translateX(-100%);
+        visibility: hidden;
+        transition: transform 250ms ease-out, visibility 0s linear 250ms;
+    }
+    .sidebar .sidebar__close { display: inline-flex; flex-shrink: 0; }
+
+    .is-sidebar-open .sidebar {
+        transform: none;
+        visibility: visible;
+        transition: transform 250ms ease-out;
+        box-shadow: var(--shell-drawer-shadow);
+    }
+    .is-sidebar-open .sidebar-backdrop {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 30;
+        background: var(--shell-backdrop);
+    }
+    .is-sidebar-open body { overflow: hidden; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sidebar, .is-sidebar-open .sidebar { transition: none; }
+}
+
+/* ---------- Seitenkopf mit Aktion (Dashboard) ---------- */
+
+.page-head--split {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem 1.5rem;
+}
+.page-head__text { min-width: 0; flex: 1 1 18rem; }
+.page-head__action { flex-shrink: 0; }
+.btn__icon {
+    width: 18px; height: 18px;
+    flex-shrink: 0;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+}
+@media (max-width: 559.98px) {
+    .page-head__action { width: 100%; }
+}
+
+/* Split-Button: Hauptaktion links, Pfeil mit Menü rechts. Flächen und Text kommen aus
+   .btn--primary des aktiven Designs, das Menü aus den Shell-Tokens. */
+.split-btn { position: relative; display: flex; }
+.split-btn .btn.split-btn__main {
+    flex: 1 1 auto;
+    font-size: .875rem;
+    white-space: nowrap;
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+}
+.split-btn .btn.split-btn__toggle {
+    /* width statt flex-basis: sonst fehlt die Breite in der Max-Content-Breite von .split-btn */
+    flex: 0 0 auto;
+    width: 44px;
+    padding-inline: 0;
+    border-left-color: color-mix(in srgb, currentColor 40%, transparent);
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+}
+/* Fokusrahmen über die Nachbarfläche legen */
+.split-btn .btn:focus-visible { position: relative; z-index: 1; }
+.split-btn__toggle .btn__icon { transition: transform var(--shell-ease); }
+.split-btn__toggle[aria-expanded="true"] .btn__icon { transform: rotate(180deg); }
+
+.split-btn__menu {
+    position: absolute;
+    top: calc(100% + .375rem);
+    right: 0;
+    z-index: 15; /* über den Karten, unter der mobilen Leiste (20) */
+    width: max-content;
+    min-width: 100%;
+    max-width: calc(100vw - 2rem);
+    padding: .375rem;
+    border: 1px solid var(--shell-border);
+    border-radius: var(--pick-radius);
+    background: var(--shell-bg);
+    box-shadow: var(--shell-drawer-shadow);
+}
+.split-btn .split-btn__item {
+    display: grid;
+    gap: .125rem;
+    padding: .625rem .75rem;
+    border-radius: var(--nav-radius);
+    color: var(--shell-text);
+    text-decoration: none;
+}
+.split-btn .split-btn__item:hover,
+.split-btn .split-btn__item:focus-visible { background: var(--nav-hover-bg); color: var(--shell-text); }
+.split-btn .split-btn__item:focus-visible { outline-offset: -2px; }
+.split-btn__label { font-weight: 600; }
+.split-btn__hint { font-size: .8125rem; color: var(--shell-text-2); }
+
+@media (max-width: 559.98px) {
+    .split-btn__menu { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .split-btn__toggle .btn__icon { transition: none; }
+}
+
+/* ---------- Lesecontainer (Login, Empfänger- und Fehlerseite) ----------
+   Im Hauptbereich neben der Sidebar zentriert; Karten nutzen die volle Breite. */
+
+.reading { width: 100%; max-width: 760px; margin-inline: auto; }
+.reading--narrow { max-width: 680px; }
+.create-page { max-width: 880px; }
+
+/* „Angemeldet bleiben“ (Login) */
+.login-remember { width: fit-content; font-size: .875rem; color: var(--shell-text-2); }
+.login-remember input { margin-top: .125rem; }
+
+/* ---------- Empfangene Inhalte (Dashboard) ---------- */
+
+.drop-panel {
+    margin-top: 1rem;
+    padding: 1rem;
+    border: 1px solid var(--shell-border);
+    border-radius: var(--pick-radius);
+}
+.drop-panel #drop-panel-title { overflow-wrap: anywhere; }
+@media (min-width: 960px) {
+    .row--end { justify-content: flex-end; }
+}
+
+/* Bestätigung nach dem Kunden-Upload (folgt auf das ausgeblendete Formular) */
+#drop-card #drop-done { margin-top: 1rem; outline: none; }
+
+/* ---------- Statistik (Dashboard, volle Breite) ----------
+   Zugeklapptes <details>, dezent von den Arbeitskarten abgesetzt: eigene Fläche, gestrichelter
+   Rahmen, kein Schatten, kleinere Schrift. --aside-* setzt jedes Design. */
+
+.card.stats-card,
+.card.stats-card:hover {
+    padding: 0;
+    background: var(--aside-bg);
+    border-style: dashed;
+    border-color: var(--aside-border);
+    box-shadow: none;
+}
+.stats-card__summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 44px;
+    padding: .625rem 1.5rem;
+    border-radius: var(--pick-radius);
+    cursor: pointer;
+    list-style: none;
+}
+.stats-card__summary::-webkit-details-marker { display: none; }
+.stats-card .stats-card__title {
+    margin: 0;
+    font-family: inherit;
+    font-size: .9375rem;
+    font-weight: 600;
+    letter-spacing: 0;
+    line-height: 1.4;
+    color: var(--shell-text-2);
+}
+.stats-card__summary:hover .stats-card__title,
+.stats-card[open] .stats-card__title { color: var(--shell-text); }
+.stats-card__chevron {
+    width: 18px; height: 18px;
+    flex-shrink: 0;
+    fill: none;
+    stroke: var(--shell-text-2);
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: transform var(--shell-ease);
+}
+.stats-card[open] .stats-card__chevron { transform: rotate(180deg); }
+.stats-card__body { padding: .5rem 1.5rem 1.25rem; font-size: .875rem; }
+.stats-card .stat-tile { padding: .625rem .875rem; background: var(--aside-tile-bg); }
+.stats-card .stat-tile__value { font-size: 1.25rem; }
+.stats-card .stat-tile__label { font-size: .8125rem; }
+.stats-card .table { font-size: .875rem; }
+@media (max-width: 560px) {
+    .stats-card__summary { padding-inline: 1rem; }
+    .stats-card__body { padding-inline: 1rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .stats-card__chevron { transition: none; }
+}
+
+@media (min-width: 760px) {
+    .stats-card .stat-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+/* ---------- Systemseite: Formulare und Erklärtexte ---------- */
+
+.plain-fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+.plain-fieldset[hidden] { display: none; }
+.choice-group .checkbox + .checkbox { margin-top: .75rem; }
+.choice-group legend { padding: 0; margin-bottom: .625rem; }
+
+/* Hostname als Titel: erst das Badge umbrechen, dann den Namen */
+.card-head--host { flex-wrap: wrap; gap: .5rem 1rem; }
+.card-head--host h2 { min-width: 0; overflow-wrap: anywhere; }
+
+.info-list { display: grid; gap: .5rem; margin: 0; padding-left: 1.25rem; }
+
+/* Site-ID je Domain: Hostname | Eingabe */
+.site-ids { display: grid; gap: .75rem; max-width: 34rem; padding-left: 1.875rem; }
+.site-ids__row { display: grid; grid-template-columns: minmax(0, 1fr) 8rem; align-items: center; gap: .5rem 1rem; }
+.site-ids__row label { min-width: 0; }
+@media (max-width: 560px) {
+    .site-ids { padding-left: 0; }
+    .site-ids__row { grid-template-columns: minmax(0, 1fr) 6rem; }
+}
+
+/* ---------- Design-Auswahl (Systemseite) ---------- */
+
+.design-picker {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+    gap: 1rem;
+    border: 0;
+    margin: 0;
+    padding: 0;
+    min-width: 0;
+}
+
+.design-option {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: .5rem;
+    padding: 1rem;
+    border: 1px solid var(--shell-border);
+    border-radius: var(--pick-radius);
+    background: var(--pick-bg);
+    cursor: pointer;
+    transition: border-color var(--shell-ease), box-shadow var(--shell-ease), background-color var(--shell-ease);
+}
+.design-option:hover { border-color: var(--pick-hover-border); }
+.design-option:has(input:checked) {
+    border-color: var(--pick-selected);
+    box-shadow: 0 0 0 1px var(--pick-selected);
+}
+.design-option:has(input:focus-visible) { outline: 2px solid var(--focus-color); outline-offset: 2px; }
+
+.design-option__head { display: flex; align-items: center; gap: .5rem; }
+.design-option input {
+    width: 1.125rem; height: 1.125rem;
+    margin: 0;
+    flex-shrink: 0;
+    accent-color: var(--pick-selected);
+}
+.design-option__name { font-weight: 600; }
+.design-option__desc { font-size: .875rem; color: var(--shell-text-2); }
+.design-option__current {
+    margin-left: auto;
+    font-size: .75rem;
+    color: var(--shell-text-2);
+    white-space: nowrap;
+}
+
+/* Miniatur: Fläche, Karte, Akzent – feste Farben des jeweiligen Designs (Light) */
+.design-preview {
+    display: grid;
+    grid-template-columns: 1.25rem 1fr;
+    gap: 6px;
+    height: 4.5rem;
+    padding: 6px;
+    border: 1px solid var(--shell-border);
+}
+.design-preview__side { border-radius: 2px; }
+.design-preview__body { display: flex; flex-direction: column; gap: 6px; padding: 6px; }
+.design-preview__line { height: 6px; width: 70%; border-radius: 2px; }
+.design-preview__line + .design-preview__line { width: 45%; }
+.design-preview__btn { margin-top: auto; height: 10px; width: 2.5rem; }
+
+.design-preview--classic { background: #F5F6F8; border-radius: 8px; }
+.design-preview--classic .design-preview__side { background: #FFFFFF; }
+.design-preview--classic .design-preview__body { background: #FFFFFF; border-radius: 6px; box-shadow: 0 1px 2px rgb(16 24 40 / 10%); }
+.design-preview--classic .design-preview__line { background: #C3C9D2; }
+.design-preview--classic .design-preview__btn { background: #2563EB; border-radius: 4px; }
+
+.design-preview--ember { background: #FAFAF9; border-radius: 8px; }
+.design-preview--ember .design-preview__side { background: #F5F5F4; }
+.design-preview--ember .design-preview__body { background: #F5F5F4; border: 1px solid #D6D3D1; border-radius: 6px; }
+.design-preview--ember .design-preview__line { background: #A8A29E; }
+.design-preview--ember .design-preview__line:first-child { background: #1C1917; }
+.design-preview--ember .design-preview__btn { background: #C2410C; border-radius: 4px; }
+
+.design-preview--scandinavian { background: #FFFFFF; border-radius: 4px; }
+.design-preview--scandinavian .design-preview__side { background: rgb(0 0 0 / 4%); border-radius: 0; }
+.design-preview--scandinavian .design-preview__body { background: #FFFFFF; border: 1px solid rgb(0 0 0 / 10%); border-radius: 2px; }
+.design-preview--scandinavian .design-preview__line { background: rgb(0 0 0 / 18%); border-radius: 0; }
+.design-preview--scandinavian .design-preview__line:first-child { background: #000000; }
+.design-preview--scandinavian .design-preview__btn { background: #000000; border-radius: 2px; }
+
+/* ---------- Footer-Hinweis (Christopher Kurth) – designübergreifend ---------- */
+.site-footer__credit a {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: .2em;
+}
+.site-footer__credit a:hover { color: var(--text, currentColor); }

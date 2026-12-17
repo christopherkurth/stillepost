@@ -1,0 +1,11 @@
+# Einheitliche Zeilenenden
+* text=auto eol=lf
+*.png binary
+*.ico binary
+*.zip binary
+
+# Nicht in Release-Archive (git archive / GitHub zipball) aufnehmen
+/.github         export-ignore
+/tests           export-ignore
+/.editorconfig   export-ignore
+*.woff2 binary

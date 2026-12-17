@@ -1,0 +1,29 @@
+# Echte Konfiguration (enthält Passwort-Hashes und GitHub-Token)
+/config/config.php
+/config/users.php
+
+# Laufzeitdaten: verschlüsselte Shares, Uploads, Temp-Dateien
+/storage/shares/*
+!/storage/shares/.gitkeep
+/storage/drops/*
+!/storage/drops/.gitkeep
+/storage/temp/*
+!/storage/temp/.gitkeep
+/storage/sessions/*
+!/storage/sessions/.gitkeep
+/storage/remember/
+/storage/cron-status.json
+/storage/settings.json
+
+# Code-Backup des Self-Updaters
+/backups/*
+!/backups/.gitkeep
+!/backups/.htaccess
+
+# System / Editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+/storage/stats.json

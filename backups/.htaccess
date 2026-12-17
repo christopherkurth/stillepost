@@ -1,0 +1,13 @@
+# Kein Zugriff über das Web – dieses Verzeichnis liegt bewusst außerhalb von public/.
+# Rewrite-Regel zusätzlich, weil OpenLiteSpeed in .htaccess nur Rewrite-Regeln auswertet.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^ - [F,L]
+</IfModule>
+<IfModule mod_authz_core.c>
+    Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+</IfModule>
