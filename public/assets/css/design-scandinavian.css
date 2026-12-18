@@ -179,6 +179,17 @@
     --aside-border: var(--border-input);
     --aside-tile-bg: var(--surface);
     --focus-color: var(--focus);
+
+    /* Info-Tooltips (Systemseite) */
+    --tip-title-gap: 1rem;   /* Abstand unter Kartentiteln mit Tooltip (wie h2) */
+    --tip-bg: var(--surface);
+    --tip-text: var(--text);
+    --tip-border: var(--border-input);
+    --tip-shadow: 0 8px 24px rgb(0 0 0 / 12%);
+    --tip-radius: var(--radius-xs);
+    --tip-icon: var(--text-secondary);
+    --tip-icon-hover: var(--text);
+    --tip-icon-bg-hover: var(--surface-alt);
 }
 
 /* ---------- Basis ---------- */

@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/christopherkurth/stillepost/main/.github/banner-dark.png">
+  <img src="https://raw.githubusercontent.com/christopherkurth/stillepost/main/.github/banner-light.png" alt="StillePost – Self-hosted encrypted sharing for secrets, large files & client drop links. No DB." width="100%">
+</picture>
+
 # StillePost
 
 **Deutsch** · [English](#english)

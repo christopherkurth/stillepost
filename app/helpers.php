@@ -83,3 +83,24 @@ function format_relative(int $timestamp, ?int $now = null): string
     }
     return t('time.just_now');
 }
+
+/**
+ * Info-Tooltip: runder Icon-Button mit Popover für längere Erklärtexte.
+ * Öffnen bei Hover, Tastaturfokus und Klick/Tap; Schließen per Escape oder Klick außerhalb
+ * (Logik und Positionierung in assets/js/updater.js, Gestaltung in app.css und den Designs).
+ *
+ * @param string $text   Erklärtext (reiner Text, wird escaped)
+ * @param string $topic  Bezeichnung, zu der der Text gehört: Teil des Button-Namens für Screenreader
+ */
+function info_tip(string $text, string $topic): string
+{
+    static $n = 0;
+    $id = 'info-tip-' . ++$n;
+    return '<button type="button" class="info-tip" aria-expanded="false" aria-controls="' . $id . '" aria-describedby="' . $id . '"'
+        . ' aria-label="' . e(t('system.info_tip', ['title' => $topic])) . '">'
+        . '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false">'
+        . '<circle cx="8" cy="8" r="6.75" fill="none" stroke="currentColor" stroke-width="1.5"/>'
+        . '<path d="M8 7.25v4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>'
+        . '<circle cx="8" cy="4.9" r="1" fill="currentColor"/></svg></button>'
+        . '<span class="info-tip__bubble" id="' . $id . '" role="tooltip" hidden>' . e($text) . '</span>';
+}

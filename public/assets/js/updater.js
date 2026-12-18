@@ -145,3 +145,122 @@ checkBtn?.addEventListener('click', check);
 cleanupBtn?.addEventListener('click', runCleanup);
 installBtn?.addEventListener('click', install);
 restoreBtn?.addEventListener('click', restore);
+
+/* ---------- Info-Tooltips ----------
+ * Markup aus info_tip() (app/helpers.php): <button class="info-tip" aria-controls> + <span role="tooltip">.
+ * Hover (nur Maus) und Tastaturfokus öffnen vorübergehend, Klick/Tap öffnet dauerhaft bzw. schließt.
+ * Escape und Klick außerhalb schließen. Immer nur ein Tooltip offen.
+ */
+const TIP_MARGIN = 8;   // Mindestabstand zum Viewport-Rand
+const TIP_GAP = 6;      // Abstand zwischen Icon und Popover
+let openTip = null;     // { button, bubble, pinned }
+let tipCloseTimer = 0;
+
+function bubbleOf(button) {
+    return document.getElementById(button.getAttribute('aria-controls'));
+}
+
+function placeTip({ button, bubble }) {
+    const vw = document.documentElement.clientWidth;
+    const vh = document.documentElement.clientHeight;
+    const anchor = button.getBoundingClientRect();
+    const box = bubble.getBoundingClientRect();
+
+    let left = anchor.left + anchor.width / 2 - box.width / 2;
+    left = Math.max(TIP_MARGIN, Math.min(left, vw - box.width - TIP_MARGIN));
+
+    const below = anchor.bottom + TIP_GAP;
+    const above = anchor.top - TIP_GAP - box.height;
+    const fitsBelow = below + box.height <= vh - TIP_MARGIN;
+    const flip = !fitsBelow && above >= TIP_MARGIN;
+    const top = flip ? above : Math.max(TIP_MARGIN, below);
+
+    bubble.style.left = `${Math.round(left)}px`;
+    bubble.style.top = `${Math.round(top)}px`;
+    bubble.style.setProperty('--tip-shift', flip ? '-2px' : '2px');
+}
+
+function showTip(button, pinned) {
+    clearTimeout(tipCloseTimer);
+    if (openTip && openTip.button !== button) hideTip();
+    const bubble = bubbleOf(button);
+    if (!bubble) return;
+    if (openTip) {
+        openTip.pinned = openTip.pinned || pinned;
+        return;
+    }
+    openTip = { button, bubble, pinned };
+    bubble.hidden = false;
+    placeTip(openTip);
+    bubble.setAttribute('data-ready', '');
+    button.setAttribute('aria-expanded', 'true');
+}
+
+function hideTip() {
+    clearTimeout(tipCloseTimer);
+    if (!openTip) return;
+    const { button, bubble } = openTip;
+    bubble.hidden = true;
+    bubble.removeAttribute('data-ready');
+    button.setAttribute('aria-expanded', 'false');
+    openTip = null;
+}
+
+/** Vorübergehend geöffnete Tooltips mit kurzer Verzögerung schließen (Weg von Icon zu Popover). */
+function hideTipSoon() {
+    if (!openTip || openTip.pinned) return;
+    clearTimeout(tipCloseTimer);
+    tipCloseTimer = setTimeout(hideTip, 150);
+}
+
+function insideOpenTip(target) {
+    return openTip && (openTip.button.contains(target) || openTip.bubble.contains(target));
+}
+
+document.querySelectorAll('.info-tip').forEach((button) => {
+    const bubble = bubbleOf(button);
+    button.addEventListener('click', () => {
+        if (openTip?.button === button && openTip.pinned) hideTip();
+        else showTip(button, true);
+    });
+    button.addEventListener('focus', () => {
+        // Nur bei Tastaturfokus; ein Tap/Mausklick wird über "click" behandelt
+        if (button.matches(':focus-visible')) showTip(button, false);
+    });
+    button.addEventListener('blur', (event) => {
+        if (openTip?.button === button && !openTip.pinned && !bubble?.contains(event.relatedTarget)) hideTip();
+    });
+    button.addEventListener('pointerenter', (event) => {
+        if (event.pointerType === 'mouse') showTip(button, false);
+    });
+    button.addEventListener('pointerleave', (event) => {
+        if (event.pointerType === 'mouse') hideTipSoon();
+    });
+    // Popover selbst ist "hoverbar" (WCAG 1.4.13): Zeiger darauf hält es offen
+    bubble?.addEventListener('pointerenter', () => clearTimeout(tipCloseTimer));
+    bubble?.addEventListener('pointerleave', (event) => {
+        if (event.pointerType === 'mouse') hideTipSoon();
+    });
+});
+
+document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && openTip) hideTip();
+});
+// Fokus wandert (z. B. per Tab) auf ein anderes Element: auch einen angehefteten Tooltip schließen
+document.addEventListener('focusin', (event) => {
+    if (openTip && !insideOpenTip(event.target)) hideTip();
+});
+document.addEventListener('pointerdown', (event) => {
+    if (openTip && !insideOpenTip(event.target)) hideTip();
+});
+
+let tipFrame = 0;
+function replaceTipSoon() {
+    if (!openTip || tipFrame) return;
+    tipFrame = requestAnimationFrame(() => {
+        tipFrame = 0;
+        if (openTip) placeTip(openTip);
+    });
+}
+window.addEventListener('resize', replaceTipSoon);
+window.addEventListener('scroll', replaceTipSoon, { capture: true, passive: true });

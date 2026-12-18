@@ -281,6 +281,7 @@ return [
 
     // System page
     'system.title'              => 'System',
+    'system.info_tip'           => 'About: {title}',
     'system.health_title'       => 'System, cron job & security',
     'system.health_intro'           => 'Shows whether the server has everything it needs, whether automatic cleanup is running and whether the encryption is state of the art.',
     'system.intro.general'          => 'Versions, server health and backup in one place.',

@@ -13,8 +13,10 @@
  */
 ?>
 <div class="card stack" id="updates-card">
-    <h2><?= e(t('updater.title')) ?></h2>
-    <p class="muted"><?= e(t('updater.intro')) ?></p>
+    <div class="title-tip">
+        <h2><?= e(t('updater.title')) ?></h2>
+        <?= info_tip(t('updater.intro'), t('updater.title')) ?>
+    </div>
 
     <dl class="kv">
         <dt><?= e(t('updater.installed')) ?></dt>
@@ -48,8 +50,10 @@
 </div>
 
 <div class="card stack" id="system-card">
-    <h2><?= e(t('system.health_title')) ?></h2>
-    <p class="muted"><?= e(t('system.health_intro')) ?></p>
+    <div class="title-tip">
+        <h2><?= e(t('system.health_title')) ?></h2>
+        <?= info_tip(t('system.health_intro'), t('system.health_title')) ?>
+    </div>
 
     <div class="sys-split">
         <div class="stack sys-split__main">
@@ -125,8 +129,10 @@
             </section>
 
             <section class="stack sys-sub" id="cron-section" aria-labelledby="sys-cron-title">
-                <h3 class="h-small" id="sys-cron-title"><?= e(t('cron.subtitle')) ?></h3>
-                <p class="muted"><?= e(t('cron.intro')) ?></p>
+                <div class="title-tip">
+                    <h3 class="h-small" id="sys-cron-title"><?= e(t('cron.subtitle')) ?></h3>
+                    <?= info_tip(t('cron.intro'), t('cron.subtitle')) ?>
+                </div>
 
                 <div class="stack" id="cron-status"><?php require __DIR__ . '/cron_status.php'; ?></div>
 
@@ -140,13 +146,14 @@
 
         <section class="stack sys-split__aside" id="crypto-section" aria-labelledby="sys-crypto-title">
             <div class="card-head">
-                <h3 class="h-small" id="sys-crypto-title"><?= e(t('crypto.title')) ?></h3>
+                <div class="title-tip">
+                    <h3 class="h-small" id="sys-crypto-title"><?= e(t('crypto.title')) ?></h3>
+                    <?= info_tip(t('crypto.intro'), t('crypto.title')) ?>
+                </div>
                 <span class="badge <?= $audit['status'] === 'ok' ? 'badge--ok' : 'badge--warning' ?>">
                     <?= e(t('crypto.status.' . $audit['status'])) ?>
                 </span>
             </div>
-
-            <p class="muted"><?= e(t('crypto.intro')) ?></p>
 
             <?php // Text ohne Umbrüche ausgeben: .alert nutzt white-space: pre-line ?>
             <div class="alert <?= $audit['status'] === 'ok' ? 'alert--success' : 'alert--warning' ?>"><?= e($audit['status'] === 'ok'
@@ -154,18 +161,28 @@
                 : t('crypto.summary.warning', ['n' => $audit['warnings']])) ?></div>
 
             <ul class="check-list">
-                <?php foreach ($audit['checks'] as $check): ?>
+                <?php foreach ($audit['checks'] as $check):
+                    // Erklärtext eines bestandenen Punkts in den Tooltip; Warnungen und die
+                    // dynamische Benutzerzählung (passwords) bleiben sichtbar.
+                    $checkTitle = t('crypto.check.' . $check['id']);
+                    $checkDetail = t($check['detail'], $check['params']);
+                    $detailInTip = $check['status'] === 'ok' && $check['id'] !== 'passwords'; ?>
                     <li class="check check--<?= e($check['status']) ?>" data-check="<?= e($check['id']) ?>">
                         <span class="check__icon" aria-hidden="true"><?= $check['status'] === 'ok' ? '✓' : '!' ?></span>
                         <div class="check__body">
                             <div class="check__head">
-                                <strong><?= e(t('crypto.check.' . $check['id'])) ?></strong>
+                                <span class="title-tip">
+                                    <strong><?= e($checkTitle) ?></strong>
+                                    <?php if ($detailInTip): ?><?= info_tip($checkDetail, $checkTitle) ?><?php endif; ?>
+                                </span>
                                 <span class="badge <?= $check['status'] === 'ok' ? 'badge--ok' : 'badge--warning' ?>">
                                     <?= e(t('crypto.status.' . $check['status'])) ?>
                                 </span>
                             </div>
                             <code class="check__algo"><?= e($check['algorithm']) ?></code>
-                            <p class="muted small"><?= e(t($check['detail'], $check['params'])) ?></p>
+                            <?php if (!$detailInTip): ?>
+                                <p class="muted small"><?= e($checkDetail) ?></p>
+                            <?php endif; ?>
                         </div>
                     </li>
                 <?php endforeach; ?>
@@ -176,8 +193,10 @@
 </div>
 
 <div class="card stack" id="backup-card">
-    <h2><?= e(t('updater.backup_title')) ?></h2>
-    <p class="muted"><?= e(t('updater.backup_intro')) ?></p>
+    <div class="title-tip">
+        <h2><?= e(t('updater.backup_title')) ?></h2>
+        <?= info_tip(t('updater.backup_intro'), t('updater.backup_title')) ?>
+    </div>
     <?php if ($backup === null): ?>
         <p class="muted"><?= e(t('updater.backup_none')) ?></p>
     <?php else: ?>

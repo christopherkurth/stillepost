@@ -699,6 +699,17 @@ html[data-design="classic"] { -webkit-text-size-adjust: 100%; }
     --aside-border: var(--border-strong);
     --aside-tile-bg: var(--surface);
     --focus-color: var(--focus);
+
+    /* Info-Tooltips (Systemseite) */
+    --tip-title-gap: .75rem;   /* Abstand unter Kartentiteln mit Tooltip (wie h2) */
+    --tip-bg: var(--surface);
+    --tip-text: var(--text);
+    --tip-border: var(--border-strong);
+    --tip-shadow: 0 4px 12px rgb(16 24 40 / 10%), 0 12px 32px rgb(16 24 40 / 10%);
+    --tip-radius: var(--radius-sm);
+    --tip-icon: var(--text-muted);
+    --tip-icon-hover: var(--accent);
+    --tip-icon-bg-hover: var(--accent-soft);
 }
 
 [data-design="classic"] .brand__name { letter-spacing: -0.01em; }

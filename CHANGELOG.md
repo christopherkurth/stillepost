@@ -5,6 +5,12 @@ All notable changes to StillePost are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [1.0.1] - 2026-12-18
+
+### Changed
+- **System page:** Moved longer description texts into accessible info tooltips (hover, keyboard focus or tap; `Escape` closes them) to keep the layout clean and scannable.
+- **Documentation:** Updated README banners for light and dark mode with improved layout and badge alignment.
+
 ## [1.0.0] - 2026-12-17
 
 First public release of StillePost, a self-hosted web app for sharing and receiving confidential text
@@ -26,7 +32,8 @@ and files. Everything is encrypted in the browser before it reaches the server.
 ### Dashboard and administration
 - Shared dashboard for all users with active shares, open counts, received content, statistics and a
   14-day history.
-- System page with PHP, storage, cron job and cryptography checks.
+- System page with PHP, storage, cron job and cryptography checks. Longer explanations sit in accessible
+  info tooltips (hover, keyboard focus or tap; `Escape` closes them) instead of the page flow.
 - One-click updates from GitHub Releases with an automatic backup and rollback.
 - Multiple domains on one installation, each with its own design, title and tagline.
 - Three designs (Scandinavian, Ember Studio and Classic), each in light and dark mode.

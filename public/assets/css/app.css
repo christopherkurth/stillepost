@@ -519,3 +519,85 @@
     text-underline-offset: .2em;
 }
 .site-footer__credit a:hover { color: var(--text, currentColor); }
+
+/* ---------- Info-Tooltips (Systemseite) ----------
+   Markup: info_tip() in app/helpers.php, Verhalten: assets/js/updater.js.
+   Farben über --tip-* aus dem aktiven Design. Das Popover ist position: fixed und
+   wird per JS an den Viewport geklemmt, damit es auch auf 360px nicht abschneidet. */
+
+.title-tip {
+    display: flex;
+    align-items: center;
+    gap: .35rem;
+    min-width: 0;
+}
+.title-tip > :is(h2, h3, strong) { margin: 0; min-width: 0; }
+/* Der Abstand des Kartentitels liegt jetzt am Wrapper (.kv setzt margin: 0 und klebte sonst am Titel) */
+.title-tip:has(> h2) { margin-bottom: var(--tip-title-gap, .75rem); }
+span.title-tip { display: inline-flex; }
+/* Krypto-Prüfpunkt: Der Titel bricht zuerst an Wortgrenzen um; das Status-Badge rutscht nur
+   in eine eigene Zeile, wenn schon ein einzelnes Wort nicht mehr daneben passt (kein Überlauf). */
+.check__head > .title-tip { flex: 1 1 0; min-width: min-content; }
+.check__head > .badge { flex-shrink: 0; }
+
+.info-tip {
+    flex-shrink: 0;
+    display: inline-grid;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    margin: -.25rem 0;          /* Trefferfläche größer, ohne die Zeile höher zu machen */
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--tip-icon, currentColor);
+    cursor: pointer;
+    line-height: 0;
+    -webkit-tap-highlight-color: transparent;
+    transition: color .15s ease, background-color .15s ease;
+}
+.info-tip svg { width: 1rem; height: 1rem; }
+.info-tip:hover,
+.info-tip[aria-expanded="true"] {
+    color: var(--tip-icon-hover, currentColor);
+    background: var(--tip-icon-bg-hover, transparent);
+}
+.info-tip:focus-visible {
+    outline: 2px solid var(--focus-color, currentColor);
+    outline-offset: 1px;
+}
+
+.info-tip__bubble {
+    position: fixed;
+    z-index: 60;                /* über Sidebar (40) und Drawer */
+    top: 0;
+    left: 0;
+    box-sizing: border-box;
+    width: max-content;
+    max-width: min(320px, calc(100vw - 16px));
+    padding: .65rem .8rem;
+    border: 1px solid var(--tip-border, currentColor);
+    border-radius: var(--tip-radius, 8px);
+    background: var(--tip-bg, Canvas);
+    color: var(--tip-text, CanvasText);
+    box-shadow: var(--tip-shadow, none);
+    font-size: .875rem;
+    font-weight: 400;
+    line-height: 1.5;
+    letter-spacing: normal;
+    text-align: left;
+    text-transform: none;
+    white-space: normal;
+    overflow-wrap: break-word;
+    hyphens: auto;
+}
+.info-tip__bubble[data-ready] { animation: info-tip-in .12s ease-out; }
+@keyframes info-tip-in { from { opacity: 0; transform: translateY(var(--tip-shift, 2px)); } }
+@media (prefers-reduced-motion: reduce) {
+    .info-tip__bubble[data-ready] { animation: none; }
+    .info-tip { transition: none; }
+}
+@media (forced-colors: active) {
+    .info-tip__bubble { border-color: CanvasText; }
+}

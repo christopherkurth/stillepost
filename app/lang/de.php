@@ -283,6 +283,7 @@ return [
 
     // Systemseite
     'system.title'              => 'System',
+    'system.info_tip'           => 'Erklärung: {title}',
     'system.health_title'       => 'System, Cronjob & Sicherheit',
     'system.health_intro'           => 'Zeigt, ob der Server alles Nötige mitbringt, ob das automatische Aufräumen läuft und ob die Verschlüsselung dem aktuellen Stand der Technik entspricht.',
     'system.intro.general'          => 'Versionen, Zustand des Servers und Sicherung an einem Ort.',
